@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+use Illuminate\Auth\Authenticatable;
+
+class Usuario extends Model implements AuthenticatableContract
+{
+    protected $fillable = [
+        'correo_usu', 'contra_usu', 'estado_usu', 'id_rol_1', 'id_mie_1'
+    ];
+
+    public function rol()
+    {
+        return $this->belongsTo(Rol::class, 'id_rol_1');
+    }
+
+    public function miembro()
+    {
+        return $this->belongsTo(Miembro::class, 'id_mie_1');
+    }
+    use Notifiable;
+    use Authenticatable;
+    public function getEmailForPasswordReset()
+    {
+        return $this->correo_usu;
+    }
+}
