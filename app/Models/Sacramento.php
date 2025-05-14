@@ -34,4 +34,28 @@ class Sacramento extends Model
     {
         return $this->hasMany(DetUsu::class, 'id_sac_2');
     }
+    public function sacerdoteCelebrante()
+    {
+        return $this->hasOneThrough(
+            \App\Models\Usuario::class,     // Usuario (el sacerdote)
+            \App\Models\DetUsu::class,      // Tabla intermedia
+            'id_sac_2',                     // FK en DetUsu que apunta a Sacramento
+            'id',                           // PK en Usuario
+            'id',                           // PK en Sacramento
+            'id_mie_2'                      // FK en DetUsu que apunta a Usuario
+        )->oldest(); // toma el primero como "celebrante"
+    }
+
+    public function sacerdoteCertificador()
+    {
+        return $this->hasOneThrough(
+            \App\Models\Usuario::class,
+            \App\Models\DetUsu::class,
+            'id_sac_2',
+            'id',
+            'id',
+            'id_mie_2'
+        )->latest(); // toma el segundo como "certificador"
+    }
+
 }

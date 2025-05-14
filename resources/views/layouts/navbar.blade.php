@@ -139,24 +139,29 @@
                         <div class="image">
                           <img src="{{ asset('backend/assets/images/profile/profile-image.png')}}" alt="" />
                         </div>
+                        @php
+                            $user = Auth::user();
+                        @endphp
+
                         <div>
-                          <h6 class="fw-500">Adam Joe</h6>
-                          <p>Admin</p>
+                          <h6 class="fw-500">{{ $user->miembro->nom_mie ?? 'Sin nombre' }}</h6>
+                          <p>{{ $user->rol->nom_rol ?? 'Sin rol' }}</p>
                         </div>
                       </div>
                     </div>
                   </button>
                   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profile">
                     <li>
-                      <div class="author-info flex items-center !p-1">
-                        <div class="image">
-                          <img src="{{ asset('backend/assets/images/profile/profile-image.png')}}" alt="image">
-                        </div>
+                      <div class="author-info d-flex align-items-center p-1" style="font-size: 12px;">
+                        @php
+                            $user = Auth::user();
+                        @endphp
+
                         <div class="content">
-                          <h4 class="text-sm">Adam Joe</h4>
-                          <a class="text-black/40 hover:text-black text-xs" href="#">Email@gmail.com</a>
+                            <h6 class="mb-0" style="font-size: 12px;">{{ $user->miembro->nom_mie ?? 'Sin nombre' }}</h6>
+                            <p class="mb-0 text-muted" style="font-size: 11px;">{{ $user->correo_usu ?? 'Sin correo' }}</p>
                         </div>
-                      </div>
+                    </div>
                     </li>
                     <li class="divider"></li>
                     <li>
@@ -176,9 +181,14 @@
                       <a href="#0"> <i class="lni lni-cog"></i> Settings </a>
                     </li>
                     <li class="divider"></li>
-                    <li>
-                      <a href="#0"> <i class="lni lni-exit"></i> Sign Out </a>
-                    </li>
+                      <li>
+                        <form method="POST" action="{{ route('logout') }}">
+                          @csrf
+                          <button type="submit" class="dropdown-item text-danger w-100 text-start">
+                            <i class="lni lni-exit me-2"></i> Cerrar Sesión
+                          </button>
+                        </form>
+                      </li>
                   </ul>
                 </div>
                 <!-- profile end -->
@@ -187,3 +197,5 @@
           </div>
         </div>
       </header>
+
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>

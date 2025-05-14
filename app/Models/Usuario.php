@@ -9,12 +9,22 @@ use Illuminate\Auth\Authenticatable;
 
 class Usuario extends Model implements AuthenticatableContract
 {
+    use Notifiable;
+
     protected $fillable = [
         'correo_usu', 'contra_usu', 'estado_usu', 'id_rol_1', 'id_mie_1'
     ];
 
-    public function rol()
+    public function getAuthIdentifierName()
     {
+        return 'id'; // no 'correo_usu'
+    }
+
+    public function getAuthPassword() {
+        return $this->contra_usu;
+    }
+
+    public function rol() {
         return $this->belongsTo(Rol::class, 'id_rol_1');
     }
 
@@ -22,7 +32,6 @@ class Usuario extends Model implements AuthenticatableContract
     {
         return $this->belongsTo(Miembro::class, 'id_mie_1');
     }
-    use Notifiable;
     use Authenticatable;
     public function getEmailForPasswordReset()
     {

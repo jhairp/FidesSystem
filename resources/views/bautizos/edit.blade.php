@@ -7,7 +7,7 @@
     <div class="row align-items-center">
         <div class="col-md-6">
             <div class="title">
-                <h2>Editar Parroquia</h2>
+                <h2>Editar Bautizo</h2>
             </div>
         </div>
         <!-- end col -->
@@ -19,10 +19,10 @@
                             <a href="{{ url('/') }}">Dashboard</a>
                         </li>
                         <li class="breadcrumb-item">
-                            <a href="{{ url('/parroquias') }}">Parroquia</a>
+                            <a href="{{ url('/bautizos') }}">Bautizos</a>
                         </li>
                         <li class="breadcrumb-item active" aria-current="page">
-                            Editar Parroquia
+                            Editar Bautizo
                         </li>
                     </ol>
                 </nav>
@@ -38,10 +38,11 @@
         <div class="col-12">
             <div class="card-style">
 
-                @include('parroquias.form', [
-                    'action' => route('parroquias.update', $parroquia->id),
+                @include('bautizos.form', [
+                    'action' => route('bautizos.update', $sacramento->id),
                     'method' => 'PUT',
-                    'parroquia' => $parroquia
+                    'buttonText' => 'Actualizar Bautizo',
+                    'sacramento' => $sacramento
                 ])
             </div>
         </div>

@@ -1,4 +1,20 @@
 
+<style>
+  .rotate-180 {
+    transform: rotate(180deg);
+    transition: transform 0.3s ease;
+  }
+.text-secondary {
+        color: #9ca3af !important; /* gris apagado */
+    }
+    /* Elimina cualquier flecha insertada automáticamente */
+.nav-item-has-children > a::after {
+    display: none !important;
+}
+.text-sacramento-inactivo {
+    color: #9aa4ca !important;
+  }
+</style>
 
 <aside class="sidebar-nav-wrapper">
       <div class="navbar-logo">
@@ -59,37 +75,42 @@
                 </a>
             </li>
 
-            <li class="nav-item nav-item-has-children">
-                <a
-                    href="#0"
-                    class="collapsed"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#ddmenu_sacramentos"
-                    aria-controls="ddmenu_sacramentos"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation"
-                >
-                    <span class="icon">
-                    <i class="bi bi-journal-medical"></i>
-                    </span>
-                    <span class="text">Sacramentos</span>
-                </a>
-                <ul id="ddmenu_sacramentos" class="collapse dropdown-nav">
-                    <li>
-                    <a href="{{ url('/bautizos') }}"><i class="bi bi-droplet-fill me-2"></i> Bautizo </a>
-                    </li>
-                    <li>
-                    <a href="comunion.html"><i class="bi bi-star-fill me-2"></i> Primera Comunión </a>
-                    </li>
-                    <li>
-                    <a href="confirmacion.html"><i class="bi bi-check-circle-fill me-2"></i> Confirmación </a>
-                    </li>
-                    <li>
-                    <a href="matrimonio.html"><i class="bi bi-heart-fill me-2"></i> Matrimonio </a>
-                    </li>
-                </ul>
-            </li>
+           @php
+                $isSacramentos = Request::is('bautizos*') || Request::is('comunion*') || Request::is('confirmacion*') || Request::is('matrimonio*');
+            @endphp
 
+            <li class="nav-item nav-item-has-children">
+              <a href="javascript:void(0);" class="nav-link d-flex align-items-center toggle-sacramentos {{ $isSacramentos ? '' : 'collapsed' }}">
+                <span class="icon me-2">
+                  <i class="bi bi-journal-medical {{ $isSacramentos ? 'text-primary' : 'text-sacramento-inactivo' }}"></i>
+                </span>
+                <span class="text flex-grow-1 {{ $isSacramentos ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">Sacramentos</span>
+                <i class="bi bi-chevron-down rotate-icon {{ $isSacramentos ? 'rotate-180 text-dark' : 'text-sacramento-inactivo' }}"></i>
+              </a>
+
+              <ul id="ddmenu_sacramentos" class="dropdown-nav p-0 m-0 {{ $isSacramentos ? '' : 'd-none' }}">
+                <li class="py-0.9 ps-5">
+                  <a href="{{ url('/bautizos') }}" class="d-flex align-items-center {{ Request::is('bautizos*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
+                    <i class="bi bi-droplet-fill me-2 {{ Request::is('bautizos*') ? 'text-primary' : 'text-sacramento-inactivo' }}"></i> Bautizo
+                  </a>
+                </li>
+                <li class="py-0.9 ps-5">
+                  <a href="{{ url('/comunion') }}" class="d-flex align-items-center {{ Request::is('comunion*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
+                    <i class="bi bi-star-fill me-2 {{ Request::is('comunion*') ? 'text-primary' : 'text-sacramento-inactivo' }}"></i> Primera Comunión
+                  </a>
+                </li>
+                <li class="py-0.9 ps-5">
+                  <a href="{{ url('/confirmacion') }}" class="d-flex align-items-center {{ Request::is('confirmacion*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
+                    <i class="bi bi-check-circle-fill me-2 {{ Request::is('confirmacion*') ? 'text-primary' : 'text-sacramento-inactivo' }}"></i> Confirmación
+                  </a>
+                </li>
+                <li class="py-0.9 ps-5">
+                  <a href="{{ url('/matrimonio') }}" class="d-flex align-items-center {{ Request::is('matrimonio*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
+                    <i class="bi bi-heart-fill me-2 {{ Request::is('matrimonio*') ? 'text-primary' : 'text-sacramento-inactivo' }}"></i> Matrimonio
+                  </a>
+                </li>
+              </ul>
+            </li>
             <li class="nav-item">
                 <a href="eventos.html" class="nav-link">
                     <span class="icon">
@@ -102,3 +123,16 @@
       </nav>
     </aside>
     <div class="overlay"></div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toggle = document.querySelector('.toggle-sacramentos');
+        const submenu = document.getElementById('ddmenu_sacramentos');
+        const icon = toggle.querySelector('.rotate-icon');
+
+        toggle.addEventListener('click', function () {
+            submenu.classList.toggle('d-none');
+            icon.classList.toggle('rotate-180');
+        });
+    });
+    </script>
+

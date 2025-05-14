@@ -68,7 +68,10 @@
                     <div class="left">
                         <h6 class="text-medium mb-0">Lista de Parroquias</h6>
                     </div>
-                    <a href="{{ route('parroquias.create') }}" class="btn btn-primary mb-3">Nueva Parroquia</a>
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('parroquias.create') }}" class="btn btn-primary mb-3">Nueva Parroquia</a>
+                        <a href="{{ route('parroquias.reporte.pdf') }}" class="btn btn-secondary mb-3" target="_blank">Reporte</a>
+                    </div>
                 </div>
                 <!-- End Title -->
                 <table class="table">

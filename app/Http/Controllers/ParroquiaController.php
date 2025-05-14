@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Parroquia;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ParroquiaController extends Controller
 {
@@ -98,5 +99,12 @@ class ParroquiaController extends Controller
         $parroquia->save();
 
         return response()->json(['nuevo_estado' => $nuevoEstado]);
+    }
+    public function reportePDF()
+    {
+        $parroquias = Parroquia::all();
+
+        $pdf = Pdf::loadView('parroquias.reporte_pdf', compact('parroquias'));
+        return $pdf->download('reporte_parroquias.pdf');
     }
 }

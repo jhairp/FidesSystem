@@ -4,13 +4,10 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ParroquiaController;
-use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\UsuarioFullController;
 use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\BautizoController;
 
-Route::get('/', function () {
-    return view('dashboard');
-});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -21,13 +18,18 @@ Route::middleware('auth')->group(function () {
 require __DIR__.'/auth.php';
 Route::middleware(['auth'])->group(function () {
 
+    Route::get('/', function () {
+        return view('dashboard');
+    })->name('/');
+
     // PARROQUIAS
     Route::resource('parroquias', ParroquiaController::class);
     Route::post('parroquias/{id}/cambiar-estado', [ParroquiaController::class, 'cambiarEstado'])->name('parroquias.cambiarEstado');
+    Route::get('/parroquias/reporte/pdf', [ParroquiaController::class, 'reportePDF'])->name('parroquias.reporte.pdf');
 
     // USUARIOS
-    Route::resource('usuarios', UsuarioController::class);
-    Route::post('usuarios/{id}/cambiar-estado', [UsuarioController::class, 'cambiarEstado'])->name('usuarios.cambiarEstado');
+    Route::resource('usuarios', UsuarioFullController::class);
+    Route::post('usuarios/{id}/cambiar-estado', [UsuarioFullController::class, 'cambiarEstado'])->name('usuarios.cambiarEstado');
 
     // PERSONAS
     Route::resource('personas', PersonaController::class);
@@ -35,6 +37,7 @@ Route::middleware(['auth'])->group(function () {
 
     // BAUTIZOS (si ya estás trabajando este módulo)
     Route::resource('bautizos', BautizoController::class);
+    Route::get('/bautizos/{id}/certificado', [BautizoController::class, 'generarCertificado'])->name('bautizos.certificado');
 });
 Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->middleware('guest')->name('password.request');
 Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('guest')->name('password.email');
