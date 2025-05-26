@@ -12,220 +12,358 @@ use App\Models\DetPad;
 use App\Models\Usuario;
 use App\Models\Libro;
 use App\Models\DetUsu;
-use App\Models\Miembro;
+use App\Models\Nota;
 use Illuminate\Http\Request;
+
 
 class BautizoController extends Controller
 {
     
     public function index()
     {
-        $sacramentos = Sacramento::where('tipo_sac', 'bautizo')
-        ->with(['persona', 'parroquia', 'libro']) // ← asegúrate de incluir 'libro'
-        ->get();
+        $usuario = auth()->guard()->user();
+
+        $query = Sacramento::where('tipo_sac', 'bautizo')
+            ->whereDate('fecha_sac', '<=', now())
+            ->with(['persona', 'parroquia', 'libro']);
+
+        // Si es párroco
+        if ($usuario->id_rol_1 == 5 && $usuario->miembro) {
+            // Obtener IDs de capillas asociadas a las parroquias del miembro
+            $capillaIds = $usuario->miembro->parroquias->pluck('id_capilla')->unique();
+
+            // Obtener parroquias que pertenezcan a esas capillas
+            $parroquiaIds = \App\Models\Parroquia::whereIn('id_capilla', $capillaIds)->pluck('id');
+
+            // Filtrar sacramentos por esas parroquias
+            $query->whereIn('id_par_2', $parroquiaIds);
+        }
+
+        $sacramentos = $query->get();
+
         return view('bautizos.index', compact('sacramentos'));
+    }
+
+    public function show($id)
+    {
+        // Puedes redirigir o lanzar un 404
+        abort(404);
     }
 
     public function create()
     {
-        $personas = Persona::all();
-        $parroquias = Parroquia::all();
-        // Buscar solo usuarios con rol ID = 1
-        $sacerdotes = Usuario::with('miembro')->where('id_rol_1', 1)->get();
+        $usuario = auth()->guard()->user();
+        $sacerdotes = Usuario::with('miembro')->where('id_rol_1', 1)->get(); // Sacerdotes
+        $persona = new \App\Models\Persona(); // vacía para evitar errores
 
-        return view('bautizos.create', compact('personas', 'parroquias', 'sacerdotes'));
+        // Parroquias disponibles
+        $parroquias = Parroquia::all();
+
+        // Si es parroco, restringir a sus capillas
+        if ($usuario->id_rol_1 == 5 && $usuario->miembro) {
+            $capillaIds = $usuario->miembro->parroquias->pluck('id_capilla')->unique();
+            $parroquias = Parroquia::whereIn('id_capilla', $capillaIds)->get();
+        }
+        $sacerdoteCelebranteId = null;
+        $sacerdoteCertificadorId = null;
+
+        return view('bautizos.create', compact('persona', 'parroquias', 'sacerdotes', 'sacerdoteCelebranteId', 'sacerdoteCertificadorId'));
+
     }
 
     public function store(Request $request)
     {
-        // Validar campos requeridos
-        $request->validate([
-            'id_per_1' => 'required|exists:personas,id',
-            'id_par_2' => 'required|exists:parroquias,id',
-            'fecha_sac' => 'required|date',
-            'padrinoNombrado.nom_com_pad' => 'nullable|string',
-            'padrinoNombrado.genero_pad' => 'nullable|string',
-            'padrinoAcompanante.nom_com_pad' => 'nullable|string',
-            'padrinoAcompanante.genero_pad' => 'nullable|string',
-            'sacerdote_celebra' => 'required|exists:usuarios,id',
-            'sacerdote_certifica' => 'required|exists:usuarios,id',
-            'num_lib_lib' => 'required|integer',
-            'num_pag_lib' => 'required|integer',
-            'num_par_lib' => 'required|integer',
-        ]);
+        try {
+            // Validar campos requeridos
+            $request->validate([
+                // PERSONA
+                'nom_per' => 'required|string|max:100',
+                'ap_pat_per' => 'required|string|max:100',
+                'ap_mat_per' => 'nullable|string|max:100',
+                'fecha_nac_per' => 'required|date|before:today',
+                'lugar_nac_per' => 'nullable|string|max:150',
+                'genero_per' => 'required|in:Masculino,Femenino',
+                'carnet_per' => 'nullable|string|max:20',
+                'estado_civ_per' => 'nullable|string|max:50',
+                'domicilio_per' => 'nullable|string|max:255',
+                'regis_civ_per' => 'nullable|string|max:100',
+                'part_civ_per' => 'nullable|string|max:100',
+                'lib_civ_per' => 'nullable|string|max:100',
+                'nom_pa_per' => 'nullable|string|max:100',
+                'ap_pat_pad_per' => 'nullable|string|max:100',
+                'ap_mat_pad_per' => 'nullable|string|max:100',
+                'nom_mad_per' => 'nullable|string|max:100',
+                'ap_pat_mad_per' => 'nullable|string|max:100',
+                'ap_mat_mad_per' => 'nullable|string|max:100',
+                'estado_per' => 'nullable|string|max:10',
 
-        // Crear sacramento
-        $sacramento = Sacramento::create([
-            'tipo_sac' => 'bautizo',
-            'fecha_sac' => $request->fecha_sac,
-            //'fecha_reg_sac' => now(),
-            'id_per_1' => $request->id_per_1,
-            'id_par_2' => $request->id_par_2,
-        ]);
+                // SACRAMENTO
+                'id_par_2' => 'required|exists:parroquias,id',
+                'fecha_sac' => 'required|date',
+                'sacerdote_celebra' => 'required|exists:usuarios,id',
+                'sacerdote_certifica' => 'required|exists:usuarios,id',
+                'num_lib_lib' => 'required|integer',
+                'num_pag_lib' => 'required|integer',
+                'num_par_lib' => 'required|integer',
 
-        // Registrar padrino nombrado si se ingresó
-        if (!empty($request->padrinoNombrado['nom_com_pad']) && !empty($request->padrinoNombrado['genero_pad'])) {
-            $padrinoNombrado = Padrino::create([
-                'nom_com_pad' => $request->padrinoNombrado['nom_com_pad'],
-                'genero_pad' => $request->padrinoNombrado['genero_pad'],
-                'carnet_pad' => $request->padrinoNombrado['carnet_pad'] ?? null,
-                'num_pad' => 1,
+                // PADRINOS
+                'padrinoNombrado.nom_com_pad' => 'nullable|string',
+                'padrinoNombrado.genero_pad' => 'nullable|string',
+                'padrinoAcompanante.nom_com_pad' => 'nullable|string',
+                'padrinoAcompanante.genero_pad' => 'nullable|string',
             ]);
 
-            DetPad::create([
-                'id_pad_1' => $padrinoNombrado->id,
-                'id_sac_3' => $sacramento->id,
+            // Crear la persona primero
+            $persona = Persona::create($request->only([
+                'nom_per', 'ap_pat_per', 'ap_mat_per',
+                'fecha_nac_per', 'lugar_nac_per', 'genero_per',
+                'carnet_per', 'estado_civ_per', 'domicilio_per',
+                'regis_civ_per', 'part_civ_per', 'lib_civ_per',
+                'nom_pa_per', 'ap_pat_pad_per', 'ap_mat_pad_per',
+                'nom_mad_per', 'ap_pat_mad_per', 'ap_mat_mad_per',
+                'estado_per'
+            ]));
+
+            // Crear sacramento
+            $sacramento = Sacramento::create([
+                'tipo_sac' => 'bautizo',
+                'fecha_sac' => $request->fecha_sac,
+                'id_per_1' => $persona->id, // ← aquí corregido
+                'id_par_2' => $request->id_par_2,
             ]);
+
+            // Registrar padrino nombrado si se ingresó
+            if (!empty($request->padrinoNombrado['nom_com_pad']) && !empty($request->padrinoNombrado['genero_pad'])) {
+                $padrinoNombrado = Padrino::create([
+                    'nom_com_pad' => $request->padrinoNombrado['nom_com_pad'],
+                    'genero_pad' => $request->padrinoNombrado['genero_pad'],
+                    'carnet_pad' => $request->padrinoNombrado['carnet_pad'] ?? null,
+                    'num_pad' => 1,
+                ]);
+
+                DetPad::create([
+                    'id_pad_1' => $padrinoNombrado->id,
+                    'id_sac_3' => $sacramento->id,
+                ]);
+            }
+
+            // Registrar padrino acompañante si se ingresó
+            if (!empty($request->padrinoAcompanante['nom_com_pad']) && !empty($request->padrinoAcompanante['genero_pad'])) {
+                $padrinoAcompanante = Padrino::create([
+                    'nom_com_pad' => $request->padrinoAcompanante['nom_com_pad'],
+                    'genero_pad' => $request->padrinoAcompanante['genero_pad'],
+                    'carnet_pad' => $request->padrinoAcompanante['carnet_pad'] ?? null,
+                    'num_pad' => 2,
+                ]);
+
+                DetPad::create([
+                    'id_pad_1' => $padrinoAcompanante->id,
+                    'id_sac_3' => $sacramento->id,
+                ]);
+            }
+
+            // Libro
+            Libro::create([
+                'num_lib_lib' => $request->num_lib_lib,
+                'num_pag_lib' => $request->num_pag_lib,
+                'num_par_lib' => $request->num_par_lib,
+                'id_sac_4' => $sacramento->id,
+            ]);
+
+            // Registrar sacerdote celebrante (presbítero)
+            DetUsu::create([
+                'id_mie_2' => $request->sacerdote_celebra,
+                'id_sac_2' => $sacramento->id,
+            ]);
+
+            DetUsu::create([
+                'id_mie_2' => $request->sacerdote_certifica,
+                'id_sac_2' => $sacramento->id,
+            ]);
+            return redirect()->route('bautizos.index')->with('success', 'Bautizo registrado correctamente.');
+        } catch (\Throwable $e) {
+            return back()->withInput()->with('error', 'Error al guardar: ' . $e->getMessage());
         }
+    }
+    public function edit($id)
+{
+    $sacramento = Sacramento::with(['persona', 'parroquia', 'libro'])->findOrFail($id);
+    $personas = Persona::all();
+    $parroquias = Parroquia::all();
 
-        // Registrar padrino acompañante si se ingresó
-        if (!empty($request->padrinoAcompanante['nom_com_pad']) && !empty($request->padrinoAcompanante['genero_pad'])) {
-            $padrinoAcompanante = Padrino::create([
-                'nom_com_pad' => $request->padrinoAcompanante['nom_com_pad'],
-                'genero_pad' => $request->padrinoAcompanante['genero_pad'],
-                'carnet_pad' => $request->padrinoAcompanante['carnet_pad'] ?? null,
-                'num_pad' => 2,
-            ]);
+    // Padrinos
+    $padrinos = $sacramento->padrinos()->with('padrino')->get();
+    $padrinoNombrado = $padrinos->where('padrino.num_pad', 1)->first()?->padrino;
+    $padrinoAcompanante = $padrinos->where('padrino.num_pad', 2)->first()?->padrino;
 
-            DetPad::create([
-                'id_pad_1' => $padrinoAcompanante->id,
-                'id_sac_3' => $sacramento->id,
-            ]);
-        }
+    // IDs de los sacerdotes asignados previamente
+    $detUsus = DetUsu::where('id_sac_2', $sacramento->id)->pluck('id_mie_2');
+    $sacerdoteCelebranteId = $detUsus[0] ?? null;
+    $sacerdoteCertificadorId = $detUsus[1] ?? null;
+    $sacerdotesIds = $detUsus->toArray();
 
-        // Libro
-        Libro::create([
+    // Obtener usuarios rol 6 o 7 asignados a la parroquia actual
+    $sacerdotesParroquia = Usuario::with('miembro')
+        ->whereIn('id_rol_1', [6, 7])
+        ->whereHas('miembro.parroquias', function ($q) use ($sacramento) {
+            $q->where('parroquias.id', $sacramento->id_par_2);
+        });
+
+    // Incluir los previamente seleccionados aunque ya no estén asignados
+    if (!empty($sacerdotesIds)) {
+        $sacerdotesParroquia->orWhereIn('id', $sacerdotesIds);
+    }
+
+    $sacerdotes = $sacerdotesParroquia->get();
+    $persona = $sacramento->persona; // Obtener la persona relacionada
+
+    return view('bautizos.edit', compact(
+        'sacramento',
+        'persona',
+        'parroquias',
+        'sacerdotes',
+        'padrinoNombrado',
+        'padrinoAcompanante',
+        'sacerdoteCelebranteId',
+        'sacerdoteCertificadorId'
+    ));
+}
+
+    public function update(Request $request, $id)
+{
+    $request->validate([
+        // PERSONA
+        'nom_per' => 'required|string|max:100',
+        'ap_pat_per' => 'required|string|max:100',
+        'ap_mat_per' => 'nullable|string|max:100',
+        'fecha_nac_per' => 'required|date|before:today',
+        'lugar_nac_per' => 'nullable|string|max:150',
+        'genero_per' => 'required|in:Masculino,Femenino',
+        'carnet_per' => 'nullable|string|max:20',
+        'estado_civ_per' => 'nullable|string|max:50',
+        'domicilio_per' => 'nullable|string|max:255',
+        'regis_civ_per' => 'nullable|string|max:100',
+        'part_civ_per' => 'nullable|string|max:100',
+        'lib_civ_per' => 'nullable|string|max:100',
+        'nom_pa_per' => 'nullable|string|max:100',
+        'ap_pat_pad_per' => 'nullable|string|max:100',
+        'ap_mat_pad_per' => 'nullable|string|max:100',
+        'nom_mad_per' => 'nullable|string|max:100',
+        'ap_pat_mad_per' => 'nullable|string|max:100',
+        'ap_mat_mad_per' => 'nullable|string|max:100',
+        'estado_per' => 'nullable|string|max:10',
+
+        // SACRAMENTO
+        'id_par_2' => 'required|exists:parroquias,id',
+        'fecha_sac' => 'required|date',
+        'sacerdote_celebra' => 'required|exists:usuarios,id',
+        'sacerdote_certifica' => 'required|exists:usuarios,id',
+        'num_lib_lib' => 'required|integer',
+        'num_pag_lib' => 'required|integer',
+        'num_par_lib' => 'required|integer',
+    ]);
+
+    $sacramento = Sacramento::findOrFail($id);
+
+    // ✅ ACTUALIZAR PERSONA
+    if ($sacramento->persona) {
+        $sacramento->persona->update($request->only([
+            'nom_per', 'ap_pat_per', 'ap_mat_per',
+            'fecha_nac_per', 'lugar_nac_per', 'genero_per',
+            'carnet_per', 'estado_civ_per', 'domicilio_per',
+            'regis_civ_per', 'part_civ_per', 'lib_civ_per',
+            'nom_pa_per', 'ap_pat_pad_per', 'ap_mat_pad_per',
+            'nom_mad_per', 'ap_pat_mad_per', 'ap_mat_mad_per',
+            'estado_per'
+        ]));
+    }
+
+    // ✅ ACTUALIZAR SACRAMENTO
+    $sacramento->update([
+        'id_par_2' => $request->id_par_2,
+        'fecha_sac' => $request->fecha_sac,
+    ]);
+
+    // ✅ ACTUALIZAR LIBRO (ya lo tienes correcto)
+    if ($sacramento->libro) {
+        $sacramento->libro->update([
             'num_lib_lib' => $request->num_lib_lib,
             'num_pag_lib' => $request->num_pag_lib,
             'num_par_lib' => $request->num_par_lib,
-            'id_sac_4' => $sacramento->id,
         ]);
+    } else {
+        Libro::create([
+            'id_sac_4' => $sacramento->id,
+            'num_lib_lib' => $request->num_lib_lib,
+            'num_pag_lib' => $request->num_pag_lib,
+            'num_par_lib' => $request->num_par_lib,
+        ]);
+    }
 
-        // Registrar sacerdote celebrante (presbítero)
+    // ✅ ACTUALIZAR SACERDOTES (ya lo tienes bien)
+    $detUsus = DetUsu::where('id_sac_2', $sacramento->id)->get();
+    if ($detUsus->count() >= 1) {
+        $detUsus[0]->update(['id_mie_2' => $request->sacerdote_celebra]);
+    } else {
         DetUsu::create([
             'id_mie_2' => $request->sacerdote_celebra,
             'id_sac_2' => $sacramento->id,
         ]);
+    }
 
+    if ($detUsus->count() >= 2) {
+        $detUsus[1]->update(['id_mie_2' => $request->sacerdote_certifica]);
+    } else {
         DetUsu::create([
             'id_mie_2' => $request->sacerdote_certifica,
             'id_sac_2' => $sacramento->id,
         ]);
-        return redirect()->route('bautizos.index')->with('success', 'Bautizo registrado correctamente.');
-    }
-    public function edit($id)
-    {
-        $sacramento = Sacramento::with(['persona', 'parroquia', 'libro'])->findOrFail($id);
-        $personas = Persona::all();
-        $parroquias = Parroquia::all();
-        $sacerdotes = Usuario::with('miembro')->where('id_rol_1', 1)->get();
-
-        // Padrinos
-        $padrinos = $sacramento->padrinos()->with('padrino')->get();
-        $padrinoNombrado = $padrinos->where('padrino.num_pad', 1)->first()?->padrino;
-        $padrinoAcompanante = $padrinos->where('padrino.num_pad', 2)->first()?->padrino;
-
-        // Sacerdotes vinculados al sacramento
-        $detUsus = DetUsu::where('id_sac_2', $sacramento->id)->pluck('id_mie_2');
-        $sacerdoteCelebranteId = $detUsus[0] ?? null;
-        $sacerdoteCertificadorId = $detUsus[1] ?? null;
-
-        return view('bautizos.edit', compact(
-            'sacramento', 'personas', 'parroquias', 'sacerdotes',
-            'padrinoNombrado', 'padrinoAcompanante',
-            'sacerdoteCelebranteId', 'sacerdoteCertificadorId'
-        ));
     }
 
-    public function update(Request $request, $id)
-    {
-        $request->validate([
-            'id_per_1' => 'required|exists:personas,id',
-            'id_par_2' => 'required|exists:parroquias,id',
-            'fecha_sac' => 'required|date',
-            'num_lib_lib' => 'required|integer',
-            'num_pag_lib' => 'required|integer',
-            'num_par_lib' => 'required|integer',
-        ]);
+    // ✅ ACTUALIZAR PADRINOS (ya lo tienes bien)
+    foreach ([1 => 'padrinoNombrado', 2 => 'padrinoAcompanante'] as $num => $campo) {
+        if (!empty($request->$campo['nom_com_pad']) && !empty($request->$campo['genero_pad'])) {
+            $detPad = $sacramento->padrinos()->whereHas('padrino', function ($q) use ($num) {
+                $q->where('num_pad', $num);
+            })->first();
 
-        $sacramento = Sacramento::findOrFail($id);
-        $sacramento->update([
-            'id_per_1' => $request->id_per_1,
-            'id_par_2' => $request->id_par_2,
-            'fecha_sac' => $request->fecha_sac,
-        ]);
+            if ($detPad) {
+                $detPad->padrino->update([
+                    'nom_com_pad' => $request->$campo['nom_com_pad'],
+                    'genero_pad' => $request->$campo['genero_pad'],
+                    'carnet_pad' => $request->$campo['carnet_pad'] ?? null,
+                ]);
+            } else {
+                $nuevoPadrino = Padrino::create([
+                    'nom_com_pad' => $request->$campo['nom_com_pad'],
+                    'genero_pad' => $request->$campo['genero_pad'],
+                    'carnet_pad' => $request->$campo['carnet_pad'] ?? null,
+                    'num_pad' => $num,
+                ]);
 
-        // Actualizar o crear libro
-        if ($sacramento->libro) {
-            $sacramento->libro->update([
-                'num_lib_lib' => $request->num_lib_lib,
-                'num_pag_lib' => $request->num_pag_lib,
-                'num_par_lib' => $request->num_par_lib,
-            ]);
-        } else {
-            Libro::create([
-                'id_sac_4' => $sacramento->id,
-                'num_lib_lib' => $request->num_lib_lib,
-                'num_pag_lib' => $request->num_pag_lib,
-                'num_par_lib' => $request->num_par_lib,
-            ]);
-        }
-        // Buscar registros existentes
-$detUsus = DetUsu::where('id_sac_2', $sacramento->id)->get();
-
-// Si hay uno o más, actualiza; si no, crea
-if ($detUsus->count() >= 1) {
-    $detUsus[0]->update(['id_mie_2' => $request->sacerdote_celebra]);
-} else {
-    DetUsu::create([
-        'id_mie_2' => $request->sacerdote_celebra,
-        'id_sac_2' => $sacramento->id,
-    ]);
-}
-
-if ($detUsus->count() >= 2) {
-    $detUsus[1]->update(['id_mie_2' => $request->sacerdote_certifica]);
-} else {
-    DetUsu::create([
-        'id_mie_2' => $request->sacerdote_certifica,
-        'id_sac_2' => $sacramento->id,
-    ]);
-}
-
-
-        // Actualizar o crear padrinos
-        foreach ([1 => 'padrinoNombrado', 2 => 'padrinoAcompanante'] as $num => $campo) {
-            if (!empty($request->$campo['nom_com_pad']) && !empty($request->$campo['genero_pad'])) {
-                $detPad = $sacramento->padrinos()->whereHas('padrino', function ($q) use ($num) {
-                    $q->where('num_pad', $num);
-                })->first();
-
-                if ($detPad) {
-                    // Actualiza padrino existente
-                    $detPad->padrino->update([
-                        'nom_com_pad' => $request->$campo['nom_com_pad'],
-                        'genero_pad' => $request->$campo['genero_pad'],
-                        'carnet_pad' => $request->$campo['carnet_pad'] ?? null,
-                    ]);
-                } else {
-                    // Crea nuevo padrino
-                    $nuevoPadrino = Padrino::create([
-                        'nom_com_pad' => $request->$campo['nom_com_pad'],
-                        'genero_pad' => $request->$campo['genero_pad'],
-                        'carnet_pad' => $request->$campo['carnet_pad'] ?? null,
-                        'num_pad' => $num,
-                    ]);
-
-                    DetPad::create([
-                        'id_pad_1' => $nuevoPadrino->id,
-                        'id_sac_3' => $sacramento->id,
-                    ]);
-                }
+                DetPad::create([
+                    'id_pad_1' => $nuevoPadrino->id,
+                    'id_sac_3' => $sacramento->id,
+                ]);
             }
         }
-
-        return redirect()->route('bautizos.index')->with('success', 'Bautizo actualizado correctamente.');
     }
+
+    return redirect()->route('bautizos.index')->with('success', 'Bautizo actualizado correctamente.');
+}
+    public function sacerdotesPorParroquia($idParroquia)
+{
+    // Obtener usuarios con rol 6 o 7 que estén asignados a la parroquia seleccionada
+    $usuarios = \App\Models\Usuario::with(['miembro', 'rol'])
+        ->whereIn('id_rol_1', [6, 7])
+        ->whereHas('miembro.parroquias', function ($query) use ($idParroquia) {
+            $query->where('parroquias.id', $idParroquia);
+        })
+        ->get();
+
+    return response()->json($usuarios);
+}
+
 
     public function generarCertificado($id)
     {
@@ -243,5 +381,27 @@ if ($detUsus->count() >= 2) {
 
         return $pdf->stream('certificado_bautizo.pdf');
     }
+
+    public function reportePDF(Request $request)
+{
+    $ids = $request->input('ids', []);
+
+    $sacramentos = Sacramento::with([
+        'persona',
+        'parroquia',
+        'libro',
+        'padrinos.padrino',
+        'sacerdoteCelebrante.miembro',
+        'sacerdoteCertificador.miembro',
+    ])
+    ->whereIn('id', $ids)
+    ->get()
+    ->filter(fn ($sac) => $sac->sacerdoteCelebrante && $sac->sacerdoteCertificador);
+
+    return Pdf::loadView('bautizos.reporte_pdf', compact('sacramentos'))
+        ->setPaper('letter', 'landscape') // opcional: horizontal
+        ->download('reporte_bautizos.pdf');
+}
+
 
 }

@@ -24,6 +24,20 @@
                     value="{{ old('telefono_par', $p->telefono_par ?? '') }}" required>
             </div>
 
+            <div class="select-style-1 mb-3">
+                <label>Parroquia</label>
+                <div class="select-position">
+                    <select name="id_capilla" class="form-control">
+                        <option value="">Seleccione</option>
+                        @foreach($capillas as $capilla)
+                            <option value="{{ $capilla->id }}" {{ old('id_capilla', $p->id_capilla ?? '') == $capilla->id ? 'selected' : '' }}>
+                                {{ $capilla->nombre }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
             <div class="input-style-1 mb-3">
                 <label>Calle</label>
                 <input type="text" name="calle_par" id="calle_par"
@@ -47,6 +61,12 @@
                 <input type="text" name="provincia_par" id="provincia_par" 
                     value="{{ old('provincia_par', $p->provincia_par ?? '') }}" required>
             </div>
+            
+            <div class="input-style-1 mb-3">
+                <label>Municipio</label>
+                <input type="text" name="municipio_par" id="municipio_par" 
+                    value="{{ old('municipio_par', $p->municipio_par ?? '') }}" required>
+            </div>
         </div>
 
         {{-- Columna derecha: mapa y buscador --}}
@@ -54,18 +74,12 @@
             <div class="input-style-1 mb-3">
                 <label>Buscar dirección</label>
                 <input id="buscador-direccion" type="text" class="form-control"
-                    placeholder="Busca una calle o parroquia...">
+                    placeholder="Busca una calle o capilla...">
             </div>
 
             <div class="mb-3">
                 <label>Mapa</label>
                 <div id="map" style="height: 380px; width: 100%; border: 1px solid #ccc;"></div>
-            </div>
-            
-            <div class="input-style-1 mb-3">
-                <label>Municipio</label>
-                <input type="text" name="municipio_par" id="municipio_par" 
-                    value="{{ old('municipio_par', $p->municipio_par ?? '') }}" required>
             </div>
         </div>
     </div>
@@ -189,7 +203,6 @@
             document.getElementById("coordenadas").value = latlng.lat() + "," + latlng.lng();
         }
     });
-
 }
 </script>
 

@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use App\Models\Usuario;
+use Illuminate\Support\Facades\Hash;
 
 class LoginRequest extends FormRequest
 {
@@ -37,17 +39,32 @@ class LoginRequest extends FormRequest
      *
      * @throws \Illuminate\Validation\ValidationException
      */
+
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt(['correo_usu' => $this->correo_usu, 'password' => $this->password], $this->boolean('remember'))) {
+        // Buscar el usuario por correo
+        $usuario = Usuario::where('correo_usu', $this->correo_usu)->first();
+
+        // Verificar existencia y contraseña
+        if (! $usuario || ! Hash::check($this->password, $usuario->contra_usu)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
                 'correo_usu' => trans('auth.failed'),
             ]);
         }
+
+        // Verificar estado
+        if ($usuario->estado_usu !== 'activo') {
+            throw ValidationException::withMessages([
+                'correo_usu' => 'Tu cuenta está inactiva. Contacta con el administrador.',
+            ]);
+        }
+
+        // Autenticar
+        Auth::login($usuario, $this->boolean('remember'));
 
         RateLimiter::clear($this->throttleKey());
     }
@@ -81,6 +98,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->string('correo_usu')).'|'.$this->ip());
     }
 }

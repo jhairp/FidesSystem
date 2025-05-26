@@ -40,8 +40,7 @@ class RegisteredUserController extends Controller
             'carnet_mie' => ['nullable', 'string', 'max:50'],
 
             'correo_usu' => ['required', 'email', 'max:255', 'unique:usuarios,correo_usu'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'id_rol_1' => ['required', 'exists:rols,id']
+            'password' => ['required', 'confirmed', Rules\Password::defaults()]
         ]);
 
         $miembro = Miembro::create([
@@ -56,7 +55,7 @@ class RegisteredUserController extends Controller
             'correo_usu' => $request->correo_usu,
             'contra_usu' => Hash::make($request->password),
             'estado_usu' => 'activo',
-            'id_rol_1' => $request->id_rol_1,
+            'id_rol_1' => 9,
             'id_mie_1' => $miembro->id,
         ]);
 
@@ -64,6 +63,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($usuario);
 
-        return redirect()->route('dashboard');
+        return redirect()->to('/eventos');
     }
 }

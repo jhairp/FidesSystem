@@ -25,8 +25,13 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-
         $request->session()->regenerate();
+
+        $user = auth()->guard()->user();
+
+        if ($user->id_rol_1 == 9) {
+            return redirect()->route('eventos.index');
+        }
 
         return redirect()->intended(route('/', absolute: false));
     }

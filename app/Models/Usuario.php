@@ -37,4 +37,8 @@ class Usuario extends Model implements AuthenticatableContract
     {
         return $this->correo_usu;
     }
+    public function capilla()
+    {
+        return $this->belongsTo(Capilla::class, 'id_capilla');
+    }
 }

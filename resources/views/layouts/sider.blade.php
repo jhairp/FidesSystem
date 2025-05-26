@@ -1,4 +1,3 @@
-
 <style>
   .rotate-180 {
     transform: rotate(180deg);
@@ -19,11 +18,20 @@
 <aside class="sidebar-nav-wrapper">
       <div class="navbar-logo">
         <a href="{{ url('/') }}">
-          <img src="{{ asset('backend/assets/images/logo/logo.svg')}}" alt="logo" />
+            <img src="{{ asset('backend/assets/images/logo/logo_fidessystem.png') }}" alt="logo" style="height: 50px;" />
         </a>
-      </div>
+    </div>
       <nav class="sidebar-nav">
         <ul>
+          @php
+              $user = auth()->user();
+              $isEventos = Request::is('eventos') || Request::is('eventos/*');
+              $isFielDocs = Request::is('fiel/documentos') || Request::is('fiel/documentos/*');
+          @endphp
+
+          {{-- Elementos restringidos --}}
+          @if($user->id_rol_1 != 9)
+
           {{-- Dashboard --}}
           @php $isDashboard = Request::is('/') @endphp
           <li class="nav-item">
@@ -40,6 +48,20 @@
             </a>
           </li>
 
+          {{-- Capillas (solo para roles menores a 5) --}}
+          @if($user->id_rol_1 < 5)
+            @php $isCapillas = Request::is('capillas') || Request::is('capillas/*') @endphp
+            <li class="nav-item">
+              <a href="{{ url('capillas') }}"
+                class="nav-link {{ $isCapillas ? 'fw-bold text-dark' : '' }}">
+                <span class="icon">
+                  <i class="bi bi-tag-fill {{ $isCapillas ? 'text-primary' : '' }}"></i>
+                </span>
+                <span class="text">Parroquias</span>
+              </a>
+            </li>
+          @endif
+
           {{-- Parroquias --}}
           @php $isParroquias = Request::is('parroquias') || Request::is('parroquias/*') @endphp
           <li class="nav-item">
@@ -48,7 +70,7 @@
               <span class="icon">
                 <i class="bi bi-house-door-fill {{ $isParroquias ? 'text-primary' : '' }}"></i>
               </span>
-              <span class="text">Parroquias</span>
+              <span class="text">Capillas</span>
             </a>
           </li>
 
@@ -76,7 +98,7 @@
             </li>
 
            @php
-                $isSacramentos = Request::is('bautizos*') || Request::is('comunion*') || Request::is('confirmacion*') || Request::is('matrimonio*');
+                $isSacramentos = Request::is('bautizos*') || Request::is('comunion*') || Request::is('confirmacion*') || Request::is('matrimonio*') || Request::is('bautizo_pendiente*');
             @endphp
 
             <li class="nav-item nav-item-has-children">
@@ -95,30 +117,61 @@
                   </a>
                 </li>
                 <li class="py-0.9 ps-5">
-                  <a href="{{ url('/comunion') }}" class="d-flex align-items-center {{ Request::is('comunion*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
-                    <i class="bi bi-star-fill me-2 {{ Request::is('comunion*') ? 'text-primary' : 'text-sacramento-inactivo' }}"></i> Primera Comunión
+                  <a href="{{ url('/comuniones') }}" class="d-flex align-items-center {{ Request::is('comuniones*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
+                    <i class="bi bi-star-fill me-2 {{ Request::is('comuniones*') ? 'text-primary' : 'text-sacramento-inactivo' }}"></i> Primera Comunión
                   </a>
                 </li>
                 <li class="py-0.9 ps-5">
-                  <a href="{{ url('/confirmacion') }}" class="d-flex align-items-center {{ Request::is('confirmacion*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
-                    <i class="bi bi-check-circle-fill me-2 {{ Request::is('confirmacion*') ? 'text-primary' : 'text-sacramento-inactivo' }}"></i> Confirmación
+                  <a href="{{ url('/confirmaciones') }}" class="d-flex align-items-center {{ Request::is('confirmaciones*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
+                    <i class="bi bi-check-circle-fill me-2 {{ Request::is('confirmaciones*') ? 'text-primary' : 'text-sacramento-inactivo' }}"></i> Confirmación
                   </a>
                 </li>
                 <li class="py-0.9 ps-5">
-                  <a href="{{ url('/matrimonio') }}" class="d-flex align-items-center {{ Request::is('matrimonio*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
+                  <a href="{{ url('/matrimonios') }}" class="d-flex align-items-center {{ Request::is('matrimonio*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
                     <i class="bi bi-heart-fill me-2 {{ Request::is('matrimonio*') ? 'text-primary' : 'text-sacramento-inactivo' }}"></i> Matrimonio
+                  </a>
+                </li>
+                <li class="py-0.9 ps-5">
+                  <a href="{{ url('/bautizo_pendiente') }}" class="d-flex align-items-center {{ Request::is('bautizo_pendiente*') ? 'fw-bold text-dark' : 'text-sacramento-inactivo' }}">
+                    <i class="bi bi-droplet-fill me-2 {{ Request::is('bautizo_pendiente*') ? 'text-primary' : 'text-sacramento-inactivo' }}"></i> Bautizos Pendientes
                   </a>
                 </li>
               </ul>
             </li>
+
+            {{-- Comprobantes --}}
+            @php $isComprobantes = Request::is('comprobantes') || Request::is('comprobantes/*') @endphp
             <li class="nav-item">
-                <a href="eventos.html" class="nav-link">
+              <a href="{{ url('comprobantes') }}"
+                class="nav-link {{ $isComprobantes ? 'fw-bold text-dark' : '' }}">
+                <span class="icon">
+                  <i class="bi bi-cash-coin {{ $isComprobantes ? 'text-primary' : '' }}"></i>
+                </span>
+                <span class="text">Comprobantes</span>
+              </a>
+            </li>
+          @endif
+
+            @php $isEventos = Request::is('eventos') || Request::is('eventos/*') @endphp
+            <li class="nav-item">
+                <a href="{{ route('eventos.index') }}" class="nav-link {{ $isEventos ? 'fw-bold text-dark' : '' }}">
                     <span class="icon">
-                    <i class="bi bi-calendar-event-fill"></i>
+                    <i class="bi bi-calendar-event-fill {{ $isEventos ? 'text-primary' : '' }}"></i>
                     </span>
                     <span class="text">Eventos</span>
                 </a>
             </li>
+            @if($user->id_rol_1 == 9)
+                @php $isFielDocs = Request::is('fiel/documentos') || Request::is('fiel/documentos/*') @endphp
+                <li class="nav-item">
+                    <a href="{{ route('fiel.documentos.index') }}" class="nav-link {{ $isFielDocs ? 'fw-bold text-dark' : '' }}">
+                        <span class="icon">
+                            <i class="bi bi-folder-fill {{ $isFielDocs ? 'text-primary' : '' }}"></i>
+                        </span>
+                        <span class="text">Documentos</span>
+                    </a>
+                </li>
+            @endif
         </ul>
       </nav>
     </aside>
@@ -135,4 +188,3 @@
         });
     });
     </script>
-

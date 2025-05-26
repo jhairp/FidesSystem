@@ -76,7 +76,7 @@
 
     <p class="bold">Fecha de bautismo: &nbsp;<span class="bold">{{ \Carbon\Carbon::parse($sacramento->fecha_sac)->locale('es')->translatedFormat('d \d\e F \d\e Y') }}</span></p>
     <p class="bold">Lugar de nacimiento: &nbsp;<span class="bold">{{mb_strtoupper( $sacramento->persona->lugar_nac_per ?? '___', 'UTF-8') }}</span></p>
-    <p class="bold">Fecha de nacimiento: &nbsp;<span class="bold">{{ \Carbon\Carbon::parse($sacramento->persona->fec_nac_per)->locale('es')->translatedFormat('d \d\e F \d\e Y') }}</span></p>
+    <p class="bold">Fecha de nacimiento: &nbsp;<span class="bold">{{ \Carbon\Carbon::parse($sacramento->persona->fecha_nac_per)->locale('es')->translatedFormat('d \d\e F \d\e Y') }}</span></p>
 
     <p class="bold">Padre: &nbsp;<span class="bold">{{ mb_strtoupper(trim($sacramento->persona->nom_pa_per . ' ' . $sacramento->persona->ap_pat_pad_per . ' ' . $sacramento->persona->ap_mat_pad_per) ?: '----------', 'UTF-8') }}</span></p>
     <p class="bold">Madre: &nbsp;<span class="bold">{{ mb_strtoupper(trim($sacramento->persona->nom_mad_per . ' ' . $sacramento->persona->ap_pat_mad_per . ' ' . $sacramento->persona->ap_mat_mad_per) ?: '----------', 'UTF-8') }}</span></p>

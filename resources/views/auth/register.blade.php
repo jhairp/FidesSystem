@@ -1,6 +1,17 @@
 <x-guest-layout>
     <form method="POST" action="{{ route('register') }}">
         @csrf
+        @if ($errors->any())
+            <div class="mb-4 bg-red-600 border border-red-800 text-white px-4 py-3 rounded shadow">
+                <strong class="block text-lg mb-2">¡Error en el registro!</strong>
+                <ul class="list-disc list-inside text-sm">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
 
         {{-- Datos de Miembro --}}
         <h2 class="text-lg font-semibold mt-4 mb-2">Datos del Miembro</h2>
@@ -29,12 +40,6 @@
             <x-input-error :messages="$errors->get('cel_mie')" class="mt-2" />
         </div>
 
-        <div class="mt-4">
-            <x-input-label for="carnet_mie" value="Carnet de Identidad" />
-            <x-text-input id="carnet_mie" name="carnet_mie" type="text" class="mt-1 block w-full" />
-            <x-input-error :messages="$errors->get('carnet_mie')" class="mt-2" />
-        </div>
-
         {{-- Datos de Usuario --}}
         <h2 class="text-lg font-semibold mt-6 mb-2">Datos de Usuario</h2>
 
@@ -54,17 +59,6 @@
             <x-input-label for="password_confirmation" value="Confirmar Contraseña" />
             <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" required />
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="mt-4">
-            <x-input-label for="id_rol_1" value="Rol" />
-            <select name="id_rol_1" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm focus:ring focus:ring-indigo-200">
-                <option value="">Seleccione un rol</option>
-                @foreach($roles as $rol)
-                    <option value="{{ $rol->id }}">{{ $rol->nom_rol }}</option>
-                @endforeach
-            </select>
-            <x-input-error :messages="$errors->get('id_rol_1')" class="mt-2" />
         </div>
 
         <div class="flex items-center justify-end mt-6">

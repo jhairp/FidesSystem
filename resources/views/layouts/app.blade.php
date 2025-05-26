@@ -6,12 +6,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-        <link rel="shortcut icon" href="{{ asset('backend/assets/images/favicon.svg')}}" type="image/x-icon" />
+        <link rel="shortcut icon" href="{{ asset('backend/assets/images/logo/logo_peque_fides.png') }}" type="image/png" />
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>FidesSystem</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -22,6 +22,8 @@
         <link rel="stylesheet" href="{{ asset('backend/assets/css/fullcalendar.css')}}" />
         <link rel="stylesheet" href="{{ asset('backend/assets/css/fullcalendar.css')}}" />
         <link rel="stylesheet" href="{{ asset('backend/assets/css/main.css')}}" />
+        <!-- Bootstrap 5 CDN (solo si aún no lo tienes en el layout) -->
+
     
         <!-- Scripts -->
     </head>
@@ -38,7 +40,7 @@
     <!-- ======== sidebar-nav end =========== -->
 
     <!-- ======== main-wrapper start =========== -->
-    <main class="main-wrapper">
+    <main class="container-fluid; main-wrapper">
       <!-- ========== header start ========== -->
       @include('layouts.navbar')
       <!-- ========== header end ========== -->
@@ -70,11 +72,13 @@
     <script src="{{ asset('backend/assets/js/Chart.min.js')}}"></script>
     <script src="{{ asset('backend/assets/js/dynamic-pie-chart.js')}}"></script>
     <script src="{{ asset('backend/assets/js/moment.min.js')}}"></script>
-    <script src="{{ asset('backend/assets/js/fullcalendar.js')}}"></script>ç
+    <script src="{{ asset('backend/assets/js/fullcalendar.js')}}"></script>
     <script src="{{ asset('backend/assets/js/polyfill.js')}}"></script>
     <script src="{{ asset('backend/assets/js/main.js')}}"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap 5 CDN (solo si aún no lo tienes en el layout) -->
+
 
     <script>
       // ====== calendar activation
@@ -565,5 +569,6 @@
       });
         // =========== chart four end
     </script>    
+    @stack('scripts')
     </body>
 </html>

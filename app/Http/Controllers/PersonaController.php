@@ -7,60 +7,29 @@ use Illuminate\Http\Request;
 
 class PersonaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
         $personas = Persona::all();
         return view('personas.index', compact('personas'));
     }
-
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('personas.create');
     }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         Persona::create($request->all());
         return redirect()->route('personas.index')->with('success', 'Persona registrada correctamente');
-    }   
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Persona $persona)
-    {
-        //
     }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Persona $persona)
     {
         return view('personas.edit', compact('persona'));
     }
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Persona $persona)
     {
         $persona->update($request->all());
         return redirect()->route('personas.index')->with('success', 'Persona actualizada correctamente');
     }
-
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Persona $persona)
     {
         $persona->delete();
@@ -68,12 +37,20 @@ class PersonaController extends Controller
     }
     
     public function cambiarEstado($id)
-{
-    $persona = Persona::findOrFail($id);
-    $persona->estado_per = $persona->estado_per === 'activo' ? 'inactivo' : 'activo';
-    $persona->save();
+    {
+        $persona = Persona::findOrFail($id);
+        $persona->estado_per = $persona->estado_per === 'activo' ? 'inactivo' : 'activo';
+        $persona->save();
 
-    return response()->json(['nuevo_estado' => $persona->estado_per]);
-}
+        return response()->json(['nuevo_estado' => $persona->estado_per]);
+    }
+    public function reportePDF(Request $request)
+    {
+        $ids = $request->input('ids', []);
+        $personas = \App\Models\Persona::whereIn('id', $ids)->get();
 
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('personas.reporte_pdf', compact('personas'))
+            ->setPaper('letter', 'landscape')
+            ->download('reporte_personas.pdf');
+    }
 }

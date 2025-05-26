@@ -30,7 +30,7 @@
             <label>Lugar de Nacimiento</label>
             <input type="text" name="lugar_nac_per" value="{{ old('lugar_nac_per', $p->lugar_nac_per ?? '') }}">
         </div>
-        <div class="col-md-4 select-style-2 mb-3">
+        <div class="col-md-4 select-style-1 mb-3">
             <label>Género</label>
             <div class="select-position">
                 <select name="genero_per">
@@ -40,13 +40,12 @@
             </div>
         </div>
     </div>
-
     <div class="row">
         <div class="col-md-4 input-style-1 mb-3">
             <label>CI</label>
             <input type="text" name="carnet_per" value="{{ old('carnet_per', $p->carnet_per ?? '') }}">
         </div>
-        <div class="col-md-4 select-style-2 mb-3">
+        <div class="col-md-4 select-style-1 mb-3">
             <label>Estado Civil</label>
             <div class="select-position">
                 <select name="estado_civ_per">

@@ -27,4 +27,8 @@ class Persona extends Model
         'ap_mat_mad_per',
         'estado_per',
     ];
+    public function getNombreCompletoAttribute()
+    {
+        return "{$this->nom_per} {$this->ap_pat_per} {$this->ap_mat_per}";
+    }
 }

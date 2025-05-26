@@ -1,179 +1,152 @@
 @extends('layouts.app')
 
 @section('content')
-<style>
-.status-btn {
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-size: 13px;
-    cursor: pointer;
-    border: none;
-    font-weight: 500;
-    transition: all 0.3s ease;
-}
 
-.success-btn {
-    background-color: #16C995;
-    color: white;
-}
+@include('components.styles.estados')
 
-.close-btn {
-    background-color: #F95F53;
-    color: white;
-}
+<x-encabezado-modulo 
+    titulo="Capillas" 
+    :breadcrumb="[
+        ['label' => 'Capillas']
+    ]" 
+/>
 
-.btn-icon-center {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px;
-    font-size: 18px;
-}
-</style>
-
-<!-- ========== title-wrapper start ========== -->
-
-<div class="title-wrapper pt-30">
-    <div class="row align-items-center">
-        <div class="col-md-6">
-            <div class="title">
-                <h2>Parroquias</h2>
-            </div>
+<x-card-formulario>
+    
+    @if(auth()->user()->id_rol_1 == 5)
+        <div class="alert alert-info">
+            Capillas asociadas a tu parroquia:
+            <ul>
+                @foreach(auth()->user()->miembro->parroquias as $parroquia)
+                    <li>{{ $parroquia->capilla->nombre ?? 'Sin capilla' }}</li>
+                @endforeach
+            </ul>
         </div>
-        <!-- end col -->
-        <div class="col-md-6">
-            <div class="breadcrumb-wrapper">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item">
-                            <a href="{{ url('/') }}">Dashboard</a>
-                        </li>
-                        <li class="breadcrumb-item active" aria-current="page">
-                            Parroquias
-                        </li>
-                    </ol>
-                </nav>
-            </div>
+    @endif
+    
+    <x-card-header 
+        titulo="Lista de Capillas" 
+        ruta="{{ route('parroquias.create') }}" 
+        texto-boton="Nueva Parroquia"
+    >
+        <button class="btn btn-secondary btn-icon-center" title="Ver Reporte PDF"
+            data-bs-toggle="modal" data-bs-target="#reporteModal" onclick="generarReportePDF()">
+            <i class="lni lni-printer"></i>
+        </button>
+    </x-card-header>
+
+    <div class="row mb-3 gx-2 align-items-end">
+        <div class="col-md-3">
+            <input type="text" id="nombreFiltro" class="form-control" placeholder="Buscar por nombre...">
         </div>
-        <!-- end col -->
-    </div>
-    <!-- end row -->
-</div>
-<!-- ========== title-wrapper end ========== -->
-<div class="icons-wrapper">
-    <div class="row">
-        <div class="col-12">
-            <div class="card-style">
-                <div class="title d-flex justify-content-between align-items-center mb-3">
-                    <div class="left">
-                        <h6 class="text-medium mb-0">Lista de Parroquias</h6>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <a href="{{ route('parroquias.create') }}" class="btn btn-primary mb-3">Nueva Parroquia</a>
-                        <a href="{{ route('parroquias.reporte.pdf') }}" class="btn btn-secondary mb-3" target="_blank">Reporte</a>
-                    </div>
-                </div>
-                <!-- End Title -->
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>
-                                <h6 class="text-sm text-medium">
-                                    Nombre <i class="lni lni-arrows-vertical"></i>
-                                </h6>
-                            </th>
-                            <th class="min-width">
-                                <h6 class="text-sm text-medium">
-                                    Teléfono <i class="lni lni-arrows-vertical"></i>
-                                </h6>
-                            </th>
-                            <th class="min-width">
-                                <h6 class="text-sm text-medium">
-                                    Ciudad <i class="lni lni-arrows-vertical"></i>
-                                </h6>
-                            </th>
-                            <th class="min-width">
-                                <h6 class="text-sm text-medium">
-                                    Calle <i class="lni lni-arrows-vertical"></i>
-                                </h6>
-                            </th>
-                            <th class="min-width">
-                                <h6 class="text-sm text-medium">
-                                    Estado <i class="lni lni-arrows-vertical"></i>
-                                </h6>
-                            </th>
-                            <th>
-                                <h6 class="text-sm text-medium text-end">
-                                    Acciones
-                                </h6>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($parroquias as $parroquia)
-                        <tr>
-                            <td>
-                                <p class="text-sm">{{ $parroquia->nom_par }}</p>
-                            </td>
-                            <td>
-                                <p class="text-sm">{{ $parroquia->telefono_par }}</p>
-                            </td>
-                            <td>
-                                <p class="text-sm">{{ $parroquia->ciudad_par }}</p>
-                            </td>
-                            <td>
-                                <p class="text-sm">{{ $parroquia->calle_par }}</p>
-                            </td>
-                            <td>
-                                <button
-                                    class="status-btn toggle-estado {{ $parroquia->estado_par === 'activo' ? 'success-btn' : 'close-btn' }}"
-                                    data-id="{{ $parroquia->id }}">
-                                    {{ ucfirst($parroquia->estado_par) }}
-                                </button>
-                            </td>
-                            <td class="align-middle">
-                                <div class="d-flex justify-content-center ps-5 align-items-center" style="height: 100%;">
-                                    <a href="{{ route('parroquias.edit', $parroquia->id) }}"
-                                    class="btn p-0 border-0 bg-transparent"
-                                    style="font-size: 20px; color: #F4A100;">
-                                        <i class="lni lni-pencil"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+        <div class="col-md-3">
+            <input type="text" id="ciudadFiltro" class="form-control" placeholder="Buscar por ciudad...">
+        </div>
+        <div class="col-md-3">
+            <select id="estadoFiltro" class="form-control">
+                <option value="">-- Estado --</option>
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" id="capillaFiltro" class="form-control" placeholder="Buscar por parroquia...">
         </div>
     </div>
-</div>
 
-<!-- end container -->
+    
+    <!-- End Title -->
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>
+                        <h6 class="text-sm text-medium">
+                            Nombre <i class="lni lni-arrows-vertical"></i>
+                        </h6>
+                    </th>
+                    <th class="min-width">
+                        <h6 class="text-sm text-medium">
+                            Teléfono <i class="lni lni-arrows-vertical"></i>
+                        </h6>
+                    </th>
+                    <th class="min-width">
+                        <h6 class="text-sm text-medium">
+                            Capilla <i class="lni lni-arrows-vertical"></i>
+                        </h6>
+                    </th>
+                    <th class="min-width">
+                        <h6 class="text-sm text-medium">
+                            Ciudad <i class="lni lni-arrows-vertical"></i>
+                        </h6>
+                    </th>
+                    <th class="min-width">
+                        <h6 class="text-sm text-medium">
+                            Calle <i class="lni lni-arrows-vertical"></i>
+                        </h6>
+                    </th>
+                    <th class="min-width">
+                        <h6 class="text-sm text-medium">
+                            Estado <i class="lni lni-arrows-vertical"></i>
+                        </h6>
+                    </th>
+                    <th>
+                        <h6 class="text-sm text-medium text-center">
+                            Acciones
+                        </h6>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="tablaParroquias">
+                @foreach($parroquias as $parroquia)
+                <tr data-id="{{ $parroquia->id }}">
+                    <td>
+                        <p class="text-sm">{{ $parroquia->nom_par }}</p>
+                    </td>
+                    <td>
+                        <p class="text-sm">{{ $parroquia->telefono_par }}</p>
+                    </td>
+                    <td>
+                        <p class="text-sm">{{ $parroquia->capilla->nombre ?? 'Sin asignar' }}</p>
+                    </td>
+                    <td>
+                        <p class="text-sm">{{ $parroquia->ciudad_par }}</p>
+                    </td>
+                    <td>
+                        <p class="text-sm">{{ $parroquia->calle_par }}</p>
+                    </td>
+                    <td>
+                        <button
+                            class="status-btn toggle-estado {{ $parroquia->estado_par === 'activo' ? 'success-btn' : 'close-btn' }}"
+                            data-id="{{ $parroquia->id }}">
+                            {{ ucfirst($parroquia->estado_par) }}
+                        </button>
+                    </td>
+                    <td class="align-middle">
+                        <div class="d-flex justify-content-center align-items-center gap-3" style="height: 100%;">
+                            <a href="{{ route('parroquias.asignar.miembros', $parroquia->id) }}"
+                            class="p-0 border-0 bg-transparent"
+                            style="font-size: 20px; color: #2F80ED;"
+                            title="Asignar Sacerdotes">
+                                <i class="lni lni-users"></i>
+                            </a>
+                            <a href="{{ route('parroquias.edit', $parroquia->id) }}"
+                            class="p-0 border-0 bg-transparent"
+                            style="font-size: 20px; color: #F4A100;"
+                            title="Editar Parroquia">
+                                <i class="lni lni-pencil"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</x-card-formulario>
+
+@include('parroquias.scripts.filtros')
+@include('parroquias.scripts.cambiarestado')
+@include('parroquias.scripts.reporte_modal')
+
 @endsection
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.toggle-estado').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const parroquiaId = this.dataset.id;
-                const button = this;
-
-                fetch(`/parroquias/${parroquiaId}/cambiar-estado`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                })
-                .then(res => res.json())
-                .then(data => {
-                    button.textContent = data.nuevo_estado.charAt(0).toUpperCase() + data.nuevo_estado.slice(1);
-                    button.classList.toggle('success-btn');
-                    button.classList.toggle('close-btn');
-                })
-                .catch(err => console.error('Error al cambiar estado:', err));
-            });
-        });
-    });
-</script>
-

@@ -3,8 +3,11 @@
     @if($method === 'PUT')
         @method('PUT')
     @endif
-
-
+    @if ($errors->has('id_rol_1'))
+        <div class="alert alert-danger">
+            <strong>Advertencia:</strong> {{ $errors->first('id_rol_1') }}
+        </div>
+    @endif
     <div class="row">
         <div class="col-md-4">
             <div class="input-style-1">
@@ -25,7 +28,7 @@
         </div>
 
         <div class="col-md-4">
-            <div class="select-style-2">
+            <div class="select-style-1 mb-3">
                 <label>Cargo</label>
                 <div class="select-position">
                     <select name="id_rol_1" required>

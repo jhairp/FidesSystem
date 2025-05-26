@@ -57,5 +57,22 @@ class Sacramento extends Model
             'id_mie_2'
         )->latest(); // toma el segundo como "certificador"
     }
+    public function detMats()
+    {
+        return $this->hasMany(\App\Models\DetMat::class, 'id_sac_1');
+    }
+    public function documentos()
+    {
+        return $this->hasMany(\App\Models\Documento::class, 'id_sacramento');
+    }
+    public function persona1()
+    {
+        return $this->belongsTo(Persona::class, 'id_per_1');
+    }
+
+    public function persona2()
+    {
+        return $this->belongsTo(Persona::class, 'id_per_2');
+    }
 
 }

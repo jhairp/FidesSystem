@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Evento;
+use App\Models\Usuario;
 use Illuminate\Http\Request;
+use App\Models\Parroquia;
 
 class EventoController extends Controller
 {
@@ -12,54 +14,126 @@ class EventoController extends Controller
      */
     public function index()
     {
-        //
+        $eventos = Evento::all();
+
+        $eventosParaCalendario = $eventos->map(function ($e) {
+            // Asignar color según el estado
+            $color = match($e->estado) {
+                'pendiente' => '#ffb900',
+                'aprobado'  => '#3788d8', // azul por defecto de FullCalendar
+                'rechazado' => 'red',
+                default     => 'gray',
+            };
+
+            return [
+                'title' => $e->tipo_eve. ' - ' . $e->estado,
+                'start' => $e->fecha_eve . 'T' . $e->hora_eve,
+                'url'   => route('eventos.edit', $e->id),
+                'color' => $color,
+            ];
+        });
+
+        return view('eventos.index', compact('eventos', 'eventosParaCalendario'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(Request $request)
     {
-        //
+        $usuarios = Usuario::all();
+        $parroquias = Parroquia::all();
+        $fechaPreseleccionada = $request->query('fecha');
+        $horaPreseleccionada = $request->query('hora');
+
+        return view('eventos.create', compact('usuarios', 'parroquias', 'fechaPreseleccionada', 'horaPreseleccionada'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Evento $evento)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Evento $evento)
     {
-        //
+        // Si es el dueño del evento o su rol no es 9 (superior)
+        $user = auth()->guard()->user();
+
+        // Si es rol 9 (fiel) y NO es el creador → bloquear
+        if ($user->id_rol_1 == 9 && $user->id !== $evento->id_usu_3) {
+            return redirect()->route('eventos.index')->with('error', 'No puedes ver a detalle este evento.');
+        }
+
+
+
+        $usuarios = Usuario::all();
+        $parroquias = Parroquia::all();
+        $horaPreseleccionada = $evento->hora_eve;
+        $creador = $evento->usuario;
+
+        return view('eventos.edit', compact('evento', 'usuarios', 'parroquias', 'horaPreseleccionada', 'creador'));
+    }
+    public function store(Request $request)
+    {
+        $request->validate([
+            'tipo_eve' => 'required',
+            'fecha_eve' => 'required|date',
+            'hora_eve' => [
+                            'required',
+                            'date_format:H:i',
+                            'after_or_equal:06:00',
+                            'before_or_equal:21:30',
+                            function ($attribute, $value, $fail) {
+                                if (explode(':', $value)[1] !== '00') {
+                                    $fail('La hora debe ser en punto (por ejemplo: 08:00, 09:00).');
+                                }
+                            }
+                        ],
+            'estado' => 'required',
+            'detalle' => 'nullable',
+            'id_usu_3' => 'required|exists:usuarios,id',
+            'id_par_3' => 'nullable|exists:parroquias,id',
+        ]);
+
+        Evento::create($request->all());
+
+        return redirect()->route('eventos.index')->with('success', 'Evento creado correctamente');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Evento $evento)
     {
-        //
+        $user = auth()->guard()->user();
+        $esCreador = $user->id === $evento->id_usu_3;
+        $rolSuperior = $user->id_rol_1 !== 9;
+
+        // Bloquear si es fiel (rol 9) y no es el creador
+        if (!$esCreador && !$rolSuperior) {
+            return redirect()->route('eventos.index')->with('error', 'No tienes permiso para actualizar este evento.');
+        }
+
+        // ✅ Si es creador, valida todo
+        if ($esCreador) {
+            $request->validate([
+                'fecha_eve' => 'required|date',
+                'hora_eve' => [
+                    'required', 'date_format:H:i', 'after_or_equal:06:00', 'before_or_equal:21:30',
+                    function ($attribute, $value, $fail) {
+                        if (explode(':', $value)[1] !== '00') {
+                            $fail('La hora debe ser en punto (por ejemplo: 08:00, 09:00).');
+                        }
+                    }
+                ],
+                'detalle' => 'nullable',
+                'id_par_3' => 'nullable|exists:parroquias,id',
+                'estado' => 'required',
+            ]);
+
+            $evento->update($request->only(['fecha_eve', 'hora_eve', 'detalle', 'id_par_3', 'estado']));
+
+        } else {
+            // ✅ Si NO es creador, solo puede actualizar el estado
+            $request->validate([
+                'estado' => 'required|in:pendiente,aprobado,rechazado',
+            ]);
+
+            $evento->update([
+                'estado' => $request->estado,
+            ]);
+        }
+
+        return redirect()->route('eventos.index')->with('success', 'Evento actualizado correctamente');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Evento $evento)
-    {
-        //
-    }
 }

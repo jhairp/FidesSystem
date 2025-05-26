@@ -11,4 +11,9 @@ class DetUsu extends Model
         'id_sac_2'    // ID del sacramento
         // Si agregas un campo tipo, aquí también va: 'tipo'
     ];
+    public function usuario()
+    {
+        return $this->belongsTo(Usuario::class, 'id_mie_2');
+    }
+
 }
