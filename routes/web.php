@@ -92,6 +92,10 @@ Route::middleware(['auth'])->group(function () {
 
 
     Route::resource('eventos', EventoController::class);
+    Route::get('eventos-reporte', [EventoController::class, 'reporte'])->name('eventos.reporte');
+    Route::post('eventos-reporte_pdf', [EventoController::class, 'reportePDF'])->name('eventos.reporte_pdf');
+    Route::get('intenciones', fn() => view('intenciones.index'))->name('intenciones.index'); // ejemplo
+
 
     Route::get('documentos', [DocumentoController::class, 'index'])->name('documentos.index');
     Route::get('documentos/sacramento/{id}', [DocumentoController::class, 'porSacramento'])->name('documentos.porSacramento');

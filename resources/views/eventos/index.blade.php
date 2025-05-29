@@ -14,6 +14,10 @@
     </div>
 @endif
 
+    <div class="mb-3">
+        <a href="{{ route('eventos.reporte') }}" class="btn btn-primary">📄 Sacar Reporte</a>
+    </div>
+    
     <div id="calendar"></div>
 </div>
 

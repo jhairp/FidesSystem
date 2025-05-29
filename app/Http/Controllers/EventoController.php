@@ -6,6 +6,9 @@ use App\Models\Evento;
 use App\Models\Usuario;
 use Illuminate\Http\Request;
 use App\Models\Parroquia;
+use Illuminate\Support\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
+
 
 class EventoController extends Controller
 {
@@ -134,6 +137,77 @@ class EventoController extends Controller
         }
 
         return redirect()->route('eventos.index')->with('success', 'Evento actualizado correctamente');
+    }
+
+    public function reporte(Request $request)
+    {
+        $query = Evento::query();
+
+        if ($request->filled('fecha_inicio') && $request->filled('fecha_fin')) {
+            $query->whereBetween('fecha_eve', [$request->fecha_inicio, $request->fecha_fin]);
+        }
+
+        if ($request->filled('solo_hoy')) {
+            $query->whereDate('fecha_eve', \Carbon\Carbon::today());
+        }
+
+        if ($request->filled('tipo_eve')) {
+            $query->where('tipo_eve', $request->tipo_eve);
+        }
+
+        if ($request->filled('estado')) {
+            $query->where('estado', $request->estado);
+        }
+
+        $eventos = $query->orderBy('fecha_eve', 'desc')->get();
+        $tipos = Evento::select('tipo_eve')->distinct()->pluck('tipo_eve');
+        $estados = ['pendiente', 'aprobado', 'rechazado'];
+
+        // Si es AJAX, devolver solo HTML parcial
+        if ($request->ajax()) {
+            return response()->view('eventos.reporte', compact('eventos', 'tipos', 'estados'));
+        }
+
+        return view('eventos.reporte', compact('eventos', 'tipos', 'estados'));
+    }
+
+public function reportePDF(Request $request)
+{
+    $ids = $request->input('ids', []);
+
+    $eventos = Evento::with(['usuario', 'parroquia'])
+        ->whereIn('id', $ids)
+        ->orderBy('fecha_eve', 'desc')
+        ->get();
+
+    return Pdf::loadView('eventos.reporte_pdf', compact('eventos'))
+        ->setPaper('letter', 'landscape')
+        ->download('reporte_eventos.pdf');
+}
+    public function exportarPDF(Request $request)
+    {
+        $query = Evento::query();
+
+        if ($request->filled('fecha_inicio') && $request->filled('fecha_fin')) {
+            $query->whereBetween('fecha_eve', [$request->fecha_inicio, $request->fecha_fin]);
+        }
+
+        if ($request->filled('solo_hoy')) {
+            $query->whereDate('fecha_eve', \Carbon\Carbon::today());
+        }
+
+        if ($request->filled('tipo_eve')) {
+            $query->where('tipo_eve', $request->tipo_eve);
+        }
+
+        if ($request->filled('estado')) {
+            $query->where('estado', $request->estado);
+        }
+
+        $eventos = $query->with(['usuario', 'parroquia'])->orderBy('fecha_eve', 'desc')->get();
+
+        $pdf = Pdf::loadView('eventos.reporte_pdf', compact('eventos'));
+        return $pdf->stream('reporte_eventos.pdf');
     }
 
 }
