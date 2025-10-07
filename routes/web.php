@@ -16,6 +16,12 @@ use App\Http\Controllers\NotaController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\MatrimonioController;
 use App\Http\Controllers\DocumentosFielController;
+<<<<<<< Updated upstream
+=======
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\BackupController;
+
+>>>>>>> Stashed changes
 
 
 Route::middleware('auth')->group(function () {
@@ -121,7 +127,11 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/documentos/{id}/eliminar', [DocumentosFielController::class, 'eliminarArchivo'])->name('documentos.eliminar'); // ✅ esta
     });
     
-    Route::get('/backup', [App\Http\Controllers\BackupController::class, 'descargar'])->name('backup.descargar');
+
+    Route::get('/backup/descargar', [BackupController::class, 'descargar'])
+        ->name('backup.descargar')
+        ->middleware('auth');
+
 
     Route::get('/comprobantes', function () {
         return view('comprobantes.index');
