@@ -56,9 +56,12 @@
 
         {{-- Fecha del matrimonio --}}
         <div class="col-md-4 input-style-1">
-            <label>Fecha del Matrimonio</label>
-            <input type="date" name="fec_mat_civ_dma" value="{{ old('fec_mat_civ_dma', $detMat->fec_mat_civ_dma ?? '') }}" required>
-        </div>
+    <label>Fecha del Matrimonio</label>
+    <input type="date" name="fec_mat_civ_dma"
+        value="{{ old('fec_mat_civ_dma', $detMat->fec_mat_civ_dma ?? '') }}"
+        max="{{ date('Y-m-d') }}" required>
+</div>
+
 
         {{-- Lugar --}}
         <div class="col-md-4 input-style-1">

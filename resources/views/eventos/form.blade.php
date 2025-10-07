@@ -99,7 +99,7 @@
         </select>
     </div>
     {{-- BOTÓN DE WHATSAPP --}}
-    <div class="mt-4">
+    <div class="mt-4" hidden>
         <button id="btnWhatsapp" class="btn btn-success" style="pointer-events: none; opacity: 0.5;">
             <i class="bi bi-whatsapp"></i> Contactar por WhatsApp
         </button>

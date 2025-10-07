@@ -13,10 +13,14 @@
         {{ session('success') }}
     </div>
 @endif
-
-    <div class="mb-3">
-        <a href="{{ route('eventos.reporte') }}" class="btn btn-primary">📄 Sacar Reporte</a>
-    </div>
+@php
+    $user = auth()->user();
+@endphp
+    @if($user->id_rol_1 != 9)
+        <div class="mb-3">
+            <a href="{{ route('eventos.reporte') }}" class="btn btn-primary">📄 Sacar Reporte</a>
+        </div>
+    @endif
     
     <div id="calendar"></div>
 </div>

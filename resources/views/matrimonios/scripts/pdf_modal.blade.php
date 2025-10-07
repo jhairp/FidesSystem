@@ -16,8 +16,8 @@
 @push('scripts')
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const botones = document.querySelectorAll('.view-matrimonio-pdf');
-        const visor = document.getElementById('matrimonioPdfViewer');
+        const botones = document.querySelectorAll('.view-pdf-btn'); // Clase correcta
+        const visor = document.getElementById('pdfViewer'); // ID correcto del iframe
 
         botones.forEach(btn => {
             btn.addEventListener('click', function () {

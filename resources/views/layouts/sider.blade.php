@@ -141,7 +141,7 @@
 
             {{-- Comprobantes --}}
             @php $isComprobantes = Request::is('comprobantes') || Request::is('comprobantes/*') @endphp
-            <li class="nav-item">
+            <li class="nav-item" hidden>
               <a href="{{ url('comprobantes') }}"
                 class="nav-link {{ $isComprobantes ? 'fw-bold text-dark' : '' }}">
                 <span class="icon">
@@ -152,7 +152,7 @@
             </li>
           @endif
 
-            @php $isEventos = Request::is('eventos') || Request::is('eventos/*') @endphp
+            @php $isEventos = Request::is('eventos') || Request::is('eventos/*') || Request::is('eventos-*') @endphp
             <li class="nav-item">
                 <a href="{{ route('eventos.index') }}" class="nav-link {{ $isEventos ? 'fw-bold text-dark' : '' }}">
                     <span class="icon">

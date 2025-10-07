@@ -13,11 +13,12 @@
   </div>
 </div>
 
+
 @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const buttons = document.querySelectorAll('.view-pdf-btn');
-            const pdfViewer = document.getElementById('pdfViewer');
+            const pdfViewer = document.getElementById('reporteViewer');
 
             buttons.forEach(btn => {
                 btn.addEventListener('click', function () {

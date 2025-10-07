@@ -119,7 +119,7 @@
                       </a>
                     </li>
                     @auth
-                      @if(Auth::user()->id_rol == 1)
+                      @if(Auth::user()->id_rol_1 == 1)
                         <li>
                           <a href="{{ route('backup.descargar') }}"> <i class="lni lni-inbox"></i>Backup </a>
                         </li>

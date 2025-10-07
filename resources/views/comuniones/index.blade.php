@@ -142,15 +142,16 @@
                                 <i class="lni lni-comments-alt"></i>
                             </button>
 
-                                {{-- Botón PDF --}}
                                 <button 
-                                    class="btn p-0 border-0 bg-transparent view-pdf-btn" 
-                                    data-bs-toggle="modal" 
-                                    data-bs-target="#pdfModal" 
-                                    data-url="{{ route('comuniones.certificado', $s->id) }}"
-                                    style="font-size: 20px; color: #6c757d;">
-                                    <i class="lni lni-printer"></i>
-                                </button>
+    class="btn p-0 border-0 bg-transparent view-pdf-btn" 
+    data-bs-toggle="modal" 
+    data-bs-target="#reporteModal" 
+    data-url="{{ route('comuniones.certificado', $s->id) }}"
+    style="font-size: 20px; color: #6c757d;">
+    <i class="lni lni-printer"></i>
+</button>
+
+
                                 {{-- Botón Editar --}}
                                 <a href="{{ route('comuniones.edit', $s->id) }}"
                                 class="btn p-0 border-0 bg-transparent"

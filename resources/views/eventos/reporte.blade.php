@@ -18,7 +18,7 @@
         <i class="lni lni-printer"></i>
     </button>
 
-    <a href="{{ route('intenciones.index') }}" class="btn btn-primary btn-icon-center" title="Ver Intenciones">
+    <a href="#" class="btn btn-primary btn-icon-center" title="Ver Intenciones">
         <i class="lni lni-bulb"></i>
     </a>
 </x-card-header>
@@ -56,6 +56,10 @@
                 @endforeach
             </select>
         </div>
+        <div class="col-md-3">
+            <label>Código Comprobante</label>
+            <input type="text" name="codigo" id="codigo" class="form-control" placeholder="Ej: CMP-XXXX">
+        </div>
     </div>
 </form>
 
@@ -64,6 +68,11 @@
     <table  class="table mt-3">
         <thead>
                 <tr>
+                    <th>
+                        <h6 class="text-sm text-medium">
+                            Correo Usuario <i class="lni lni-arrows-vertical"></i>
+                        </h6>
+                    </th>
                     <th>
                         <h6 class="text-sm text-medium">
                             Fecha <i class="lni lni-arrows-vertical"></i>
@@ -89,16 +98,19 @@
                             Detalle <i class="lni lni-arrows-vertical"></i>
                         </h6>
                     </th>
+                    <th><h6 class="text-sm text-medium">Código</h6></th>
                 </tr>
             </thead>
         <tbody id="tablaEventos">
             @foreach($eventos as $evento)
                 <tr data-id="{{ $evento->id }}">
-                    <td>{{ $evento->fecha_eve }}</td>
+                    <td>{{ $evento->usuario->correo_usu ?? '-' }}</td>
+                    <td>{{ \Carbon\Carbon::parse($evento->fecha_eve)->locale('es')->translatedFormat('d \d\e F \d\e y') }}</td>
                     <td>{{ $evento->hora_eve }}</td>
                     <td>{{ ucfirst($evento->tipo_eve) }}</td>
                     <td>{{ ucfirst($evento->estado) }}</td>
                     <td>{{ $evento->detalle }}</td>
+                    <td>{{ $evento->comprobante->codigo_comprobante ?? '-' }}</td>
                 </tr>
             @endforeach
         </tbody>

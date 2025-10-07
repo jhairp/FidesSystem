@@ -16,6 +16,8 @@ use App\Http\Controllers\NotaController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\MatrimonioController;
 use App\Http\Controllers\DocumentosFielController;
+use App\Http\Controllers\DashboardController;
+
 
 
 Route::middleware('auth')->group(function () {
@@ -28,8 +30,10 @@ require __DIR__.'/auth.php';
 Route::middleware(['auth'])->group(function () {
 
     Route::get('/', function () {
-        return view('dashboard');
+        return redirect()->route('dashboard');
     })->name('/');
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware('auth');
 
 
     Route::resource('capillas', CapillaController::class);
@@ -94,6 +98,8 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('eventos', EventoController::class);
     Route::get('eventos-reporte', [EventoController::class, 'reporte'])->name('eventos.reporte');
     Route::post('eventos-reporte_pdf', [EventoController::class, 'reportePDF'])->name('eventos.reporte_pdf');
+    Route::get('/eventos/comprobante/{id}', [EventoController::class, 'verComprobante'])->name('eventos.comprobante');
+    Route::get('/comprobante_evento/pdf/{id}', [\App\Http\Controllers\ComprobanteEventoController::class, 'descargarPDF'])->name('comprobantes_evento.descargarPDF');
     Route::get('intenciones', fn() => view('intenciones.index'))->name('intenciones.index'); // ejemplo
 
 
@@ -110,6 +116,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/matrimonios/{id}/certificado', [MatrimonioController::class, 'generarCertificado'])->name('matrimonios.certificado');
     Route::post('/matrimonios/reporte-pdf', [MatrimonioController::class, 'reportePDF'])
     ->name('matrimonios.reportePDF');
+    Route::get('/matrimonios/{id}/certificado', [MatrimonioController::class, 'generarCertificado'])->name('matrimonios.certificado');
+
     
 
     Route::prefix('fiel')->name('fiel.')->middleware(['auth'])->group(function () {

@@ -41,4 +41,9 @@ class Usuario extends Model implements AuthenticatableContract
     {
         return $this->belongsTo(Capilla::class, 'id_capilla');
     }
+    public function usuario()
+{
+    return $this->belongsTo(\App\Models\Usuario::class, 'generado_por');
+}
+
 }

@@ -125,12 +125,13 @@
     <h5 class="mt-1">Datos Del Bautizo</h5>
 
     <div class="row">
-        <div class="col-md-6">
-            <div class="input-style-1 mb-3">
-                <label>Fecha del Sacramento</label>
-                <input type="date" name="fecha_sac" value="{{ old('fecha_sac', $sacramento->fecha_sac ?? '') }}" required>
-            </div>
-        </div>
+<div class="input-style-1 mb-3">
+    <label>Fecha del Sacramento</label>
+    <input type="date" name="fecha_sac"
+        value="{{ old('fecha_sac', $sacramento->fecha_sac ?? '') }}"
+        max="{{ date('Y-m-d') }}" required>
+</div>
+
         <div class="col-md-6">
             <div class="select-style-1 mb-3">
                 <label>Capilla</label>

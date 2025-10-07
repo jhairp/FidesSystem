@@ -20,25 +20,31 @@
     <table>
         <thead>
             <tr>
+                <th>Usuario</th>
                 <th>Fecha</th>
                 <th>Hora</th>
                 <th>Tipo</th>
                 <th>Estado</th>
                 <th>Detalle</th>
-                <th>Usuario</th>
                 <th>Parroquia</th>
+                <th>Codigo</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($eventos as $evento)
                 <tr>
-                    <td>{{ \Carbon\Carbon::parse($evento->fecha_eve)->format('d/m/Y') }}</td>
+                    <td>
+                        {{ $evento->usuario && $evento->usuario->miembro 
+                            ? $evento->usuario->miembro->nom_mie . ' ' . $evento->usuario->miembro->ape_pat_mie 
+                            : '-' }}
+                    </td>
+                    <td>{{ \Carbon\Carbon::parse($evento->fecha_eve)->locale('es')->translatedFormat('d \d\e F \d\e y') }}</td>
                     <td>{{ $evento->hora_eve }}</td>
                     <td>{{ ucfirst($evento->tipo_eve) }}</td>
                     <td>{{ ucfirst($evento->estado) }}</td>
                     <td>{{ $evento->detalle }}</td>
-                    <td>{{ $evento->usuario->nombre_completo ?? '-' }}</td>
                     <td>{{ $evento->parroquia->nom_par ?? '-' }}</td>
+                    <td>{{ $evento->comprobante->codigo_comprobante ?? '-' }}</td>
                 </tr>
             @endforeach
         </tbody>

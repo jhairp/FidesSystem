@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Evento;
 use App\Models\Usuario;
 use Illuminate\Http\Request;
+use App\Models\ComprobanteEvento;
 use App\Models\Parroquia;
 use Illuminate\Support\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Str;
 
 
 class EventoController extends Controller
@@ -68,32 +70,43 @@ class EventoController extends Controller
 
         return view('eventos.edit', compact('evento', 'usuarios', 'parroquias', 'horaPreseleccionada', 'creador'));
     }
-    public function store(Request $request)
-    {
-        $request->validate([
-            'tipo_eve' => 'required',
-            'fecha_eve' => 'required|date',
-            'hora_eve' => [
-                            'required',
-                            'date_format:H:i',
-                            'after_or_equal:06:00',
-                            'before_or_equal:21:30',
-                            function ($attribute, $value, $fail) {
-                                if (explode(':', $value)[1] !== '00') {
-                                    $fail('La hora debe ser en punto (por ejemplo: 08:00, 09:00).');
-                                }
-                            }
-                        ],
-            'estado' => 'required',
-            'detalle' => 'nullable',
-            'id_usu_3' => 'required|exists:usuarios,id',
-            'id_par_3' => 'nullable|exists:parroquias,id',
-        ]);
+ public function store(Request $request)
+{
+    $request->validate([
+        'tipo_eve' => 'required',
+        'fecha_eve' => 'required|date',
+        'hora_eve' => [
+            'required',
+            'date_format:H:i',
+            'after_or_equal:06:00',
+            'before_or_equal:21:30',
+            function ($attribute, $value, $fail) {
+                if (explode(':', $value)[1] !== '00') {
+                    $fail('La hora debe ser en punto (por ejemplo: 08:00, 09:00).');
+                }
+            }
+        ],
+        'estado' => 'required',
+        'detalle' => 'nullable',
+        'id_usu_3' => 'required|exists:usuarios,id',
+        'id_par_3' => 'nullable|exists:parroquias,id',
+    ]);
 
-        Evento::create($request->all());
+    // Crear el evento
+    $evento = Evento::create($request->all());
 
-        return redirect()->route('eventos.index')->with('success', 'Evento creado correctamente');
-    }
+    // Crear el comprobante
+    $comprobante = ComprobanteEvento::create([
+        'id_evento' => $evento->id,
+        'codigo_comprobante' => 'CMP-' . strtoupper(Str::random(6)),
+        'generado_por' => auth()->guard()->id(),
+        'monto' => 100.00,
+    ]);
+
+    // ✅ Redirige a la vista de comprobante con opción a descargar
+    return redirect()->route('eventos.comprobante', $comprobante->id);
+}
+
 
     public function update(Request $request, Evento $evento)
     {
@@ -158,8 +171,14 @@ class EventoController extends Controller
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);
         }
+        if ($request->filled('codigo')) {
+            $query->whereHas('comprobante', function ($q) use ($request) {
+                $q->where('codigo_comprobante', 'ILIKE', '%' . $request->codigo . '%');
+            });
+        }
 
-        $eventos = $query->orderBy('fecha_eve', 'desc')->get();
+
+        $eventos = $query->with(['usuario', 'comprobante'])->orderBy('fecha_eve', 'desc')->get();
         $tipos = Evento::select('tipo_eve')->distinct()->pluck('tipo_eve');
         $estados = ['pendiente', 'aprobado', 'rechazado'];
 
@@ -204,10 +223,14 @@ public function reportePDF(Request $request)
             $query->where('estado', $request->estado);
         }
 
-        $eventos = $query->with(['usuario', 'parroquia'])->orderBy('fecha_eve', 'desc')->get();
+        $eventos = $query->with(['usuario.miembro', 'parroquia', 'comprobante'])->orderBy('fecha_eve', 'desc')->get();
 
         $pdf = Pdf::loadView('eventos.reporte_pdf', compact('eventos'));
         return $pdf->stream('reporte_eventos.pdf');
     }
-
+public function verComprobante($id)
+{
+    $comprobante = ComprobanteEvento::with('evento')->findOrFail($id);
+    return view('eventos.comprobante_vista', compact('comprobante'));
+}
 }

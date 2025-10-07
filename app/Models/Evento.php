@@ -31,4 +31,8 @@ class Evento extends Model
     {
         return $this->belongsTo(Parroquia::class, 'id_par_3');
     }
+    public function comprobante()
+{
+    return $this->hasOne(\App\Models\ComprobanteEvento::class, 'id_evento');
+}
 }
