@@ -8,6 +8,17 @@
             <strong>Advertencia:</strong> {{ $errors->first('id_rol_1') }}
         </div>
     @endif
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <strong>¡Error!</strong> Hay problemas con los datos ingresados.<br><br>
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="row">
         <div class="col-md-4">
             <div class="input-style-1">

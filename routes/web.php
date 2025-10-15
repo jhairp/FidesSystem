@@ -16,12 +16,9 @@ use App\Http\Controllers\NotaController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\MatrimonioController;
 use App\Http\Controllers\DocumentosFielController;
-<<<<<<< Updated upstream
-=======
+
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BackupController;
-
->>>>>>> Stashed changes
 
 
 Route::middleware('auth')->group(function () {
