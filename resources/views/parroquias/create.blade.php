@@ -3,10 +3,10 @@
 @section('content')
 
 <x-encabezado-modulo 
-    titulo="Crear Capilla" 
+    titulo="Crear Centro" 
     :breadcrumb="[
-        ['label' => 'Capillas', 'url' => '/parroquias'],
-        ['label' => 'Crear Capilla']
+        ['label' => 'Centros', 'url' => '/parroquias'],
+        ['label' => 'Crear Centro']
     ]" 
 />
 

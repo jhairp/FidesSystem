@@ -65,7 +65,7 @@
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="{{ url('/') }}">Dashboard</a></li>
-                        <li class="breadcrumb-item"><a href="{{ url('/parroquias') }}">Capillas</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url('/parroquias') }}">Centros</a></li>
                         <li class="breadcrumb-item active" aria-current="page">Asignar Sacerdote</li>
                     </ol>
                 </nav>

@@ -70,7 +70,7 @@
               <span class="icon">
                 <i class="bi bi-house-door-fill {{ $isParroquias ? 'text-primary' : '' }}"></i>
               </span>
-              <span class="text">Capillas</span>
+              <span class="text">Centros</span>
             </a>
           </li>
 

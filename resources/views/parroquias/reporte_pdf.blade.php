@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Reporte de Capillas</title>
+    <title>Reporte de Centros</title>
     @include('components.styles.reportes')
 </head>
 <body>
@@ -13,14 +13,14 @@
     </div>
 
     <header>
-        <h2>REPORTE DE CAPILLAS</h2>
+        <h2>REPORTE DE CENTROS</h2>
         <div class="fecha">Fecha de generación: {{ \Carbon\Carbon::now()->format('d/m/Y H:i') }}</div>
     </header>
 
     <table>
         <thead>
             <tr>
-                <th>Capilla</th>
+                <th>Centro</th>
                 <th>Parroquia</th>
                 <th>Teléfono</th>
                 <th>Ciudad</th>

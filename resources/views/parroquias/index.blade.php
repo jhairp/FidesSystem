@@ -5,9 +5,9 @@
 @include('components.styles.estados')
 
 <x-encabezado-modulo 
-    titulo="Capillas" 
+    titulo="Centros" 
     :breadcrumb="[
-        ['label' => 'Capillas']
+        ['label' => 'Centros']
     ]" 
 />
 
@@ -15,7 +15,7 @@
     
     @if(auth()->user()->id_rol_1 == 5)
         <div class="alert alert-info">
-            Capillas asociadas a tu parroquia:
+            Centros asociadas a tu parroquia:
             <ul>
                 @foreach(auth()->user()->miembro->parroquias as $parroquia)
                     <li>{{ $parroquia->capilla->nombre ?? 'Sin capilla' }}</li>
@@ -25,7 +25,7 @@
     @endif
     
     <x-card-header 
-        titulo="Lista de Capillas" 
+        titulo="Lista de Centros" 
         ruta="{{ route('parroquias.create') }}" 
         texto-boton="Nueva Parroquia"
     >
@@ -72,7 +72,7 @@
                     </th>
                     <th class="min-width">
                         <h6 class="text-sm text-medium">
-                            Capilla <i class="lni lni-arrows-vertical"></i>
+                            Parroquia <i class="lni lni-arrows-vertical"></i>
                         </h6>
                     </th>
                     <th class="min-width">
